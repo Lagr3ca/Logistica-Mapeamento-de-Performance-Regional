@@ -1,0 +1,96 @@
+table dCalendário
+	lineageTag: bda975f6-2454-4aa9-8f07-6a7d567e0dcf
+
+	measure Vendas = COUNT(fAnalise[Produto])
+		formatString: 0
+		lineageTag: c929cef5-90a7-4fed-afe9-35a8eb7fb38b
+
+	measure 'Produtos com venda negativa' = SUMX(FILTER(fAnalise, fAnalise[Lucro Liquido] < 0), fAnalise[Lucro Liquido])
+		lineageTag: d2fcf569-da58-4143-a880-247a2224d501
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure SomaNegativos = SUMX(FILTER(fAnalise, fAnalise[Lucro Bruto] < 0), fAnalise[Lucro Bruto])
+		lineageTag: 6d30c264-53c8-4839-9563-be583469abaf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Data
+		formatString: dd/mm/yyyy
+		lineageTag: 5ed7781a-f908-4be9-b3f7-0f15f7697ec3
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: f64012c0-625c-4ae6-80ba-01942ae4cf50
+			defaultHierarchy: LocalDateTable_e0ceadb3-05fe-46fe-ae3e-1d436ad5a9ba.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Dia = ```
+			
+			    DAY('dCalendário'[Data])
+			```
+		formatString: 0
+		lineageTag: f0818733-bd47-4906-bbf8-a3aac1b1e79e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês = MONTH('dCalendário'[Data])
+		formatString: 0
+		lineageTag: d36c456a-4391-4e86-8512-299d0a19f199
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano = ```
+			
+			    YEAR('dCalendário'[Data])
+			```
+		formatString: 0
+		lineageTag: ee398291-3a2b-4e3f-a56f-994c03eb5ea2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Dia' = ```
+			
+			    FORMAT(
+			     'dCalendário'[Data],
+			     "dddd"
+			    )
+			```
+		lineageTag: d4ebd0dd-2e36-433b-9d05-4673cbdd7f65
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Mês' = ```
+			
+			    FORMAT(
+			     'dCalendário'[Data],
+			     "mmmm"
+			    )
+			```
+		lineageTag: 7e80adc8-188f-44bc-bcab-cb6a45fdba81
+		summarizeBy: none
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendário = calculated
+		mode: import
+		source = ```
+				
+				    CALENDAR(
+				        MIN(fAnalise[Data da Venda]),
+				        MAX(fAnalise[Data da Venda])
+				    )
+				```
+
+	annotation PBI_Id = 070059e546884b46b96ef79e02ed2bc2
+

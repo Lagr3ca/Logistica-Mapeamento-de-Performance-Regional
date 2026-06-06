@@ -1,0 +1,147 @@
+table fAnalise
+	lineageTag: 5c20cdba-813e-427b-b80e-be7d90bd5177
+
+	column 'Curva ABC'
+		dataType: string
+		lineageTag: 6830dd63-a00b-42dc-8125-a9ad1e0a3884
+		summarizeBy: none
+		sourceColumn: Curva ABC
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data da Venda'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3e6555ed-3e6b-481b-b863-c9db211bbac6
+		summarizeBy: none
+		sourceColumn: Data da Venda
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Estado
+		dataType: string
+		lineageTag: 3cb28f3e-c99d-4a0b-8608-80745a0ac537
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: ecb14a12-25a8-4b30-9beb-38ff56d52dba
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Município
+		dataType: string
+		lineageTag: da67fa96-8b3d-44ad-b524-d2c09ac253e3
+		summarizeBy: none
+		sourceColumn: Município
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		lineageTag: f7e1ebf0-080b-4cd7-ba73-ee43affe6243
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome da Transportadora'
+		dataType: string
+		lineageTag: d928a0a1-a6d0-475e-9d48-1893ea0ac5c9
+		summarizeBy: none
+		sourceColumn: Nome da Transportadora
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quantidade Vendida'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8234e34d-7719-406d-9977-a916aed6549e
+		summarizeBy: sum
+		sourceColumn: Quantidade Vendida
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Preço do Produto'
+		dataType: double
+		lineageTag: e2eefe31-ddea-4441-8da0-6d82923681c8
+		summarizeBy: sum
+		sourceColumn: Preço do Produto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Preço do Transporte'
+		dataType: double
+		lineageTag: d2c4f67d-9b01-4a80-99f6-872b5f20d68c
+		summarizeBy: sum
+		sourceColumn: Preço do Transporte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Lucro Bruto'
+		dataType: double
+		lineageTag: aa5d3f9b-f727-4ec3-a27d-0e70988067c7
+		summarizeBy: sum
+		sourceColumn: Lucro Bruto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Lucro Transportadora'
+		dataType: double
+		lineageTag: 852df6ee-8176-4450-b157-a474a0871a05
+		summarizeBy: sum
+		sourceColumn: Lucro Transportadora
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Lucro Liquido'
+		dataType: double
+		lineageTag: ed1f932c-ae44-4742-a690-8c4cc2d52e9c
+		summarizeBy: sum
+		sourceColumn: Lucro Liquido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fAnalise = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Matheus\Desktop\Tabela de Vendas\Tabela de Vendas\Tabela_Vendas_20k_Logica.xlsx"), null, true),
+				    Sheet1_Sheet = Fonte{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Curva ABC", type text}, {"Data da Venda", Int64.Type}, {"Quantidade Vendida", Int64.Type}, {"Estado", type text}, {"UF", type text}, {"Município", type text}, {"Preço do Produto", type number}, {"Produto", type text}, {"Preço do Transporte", type number}, {"Nome da Transportadora", type text}}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Tipo Alterado",{{"Data da Venda", type date}}),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Tipo Alterado1",{"Curva ABC", "Data da Venda", "Estado", "UF", "Município", "Produto", "Nome da Transportadora", "Quantidade Vendida", "Preço do Produto", "Preço do Transporte"}),
+				    #"Multiplicação Inserida" = Table.AddColumn(#"Colunas Reordenadas", "Multiplicação", each [Quantidade Vendida] * [Preço do Produto], type number),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Multiplicação Inserida",{{"Multiplicação", "Lucro Liquido"}}),
+				    #"Multiplicação Inserida1" = Table.AddColumn(#"Colunas Renomeadas", "Multiplicação", each [Quantidade Vendida] * [Preço do Transporte], type number),
+				    #"Colunas Renomeadas1" = Table.RenameColumns(#"Multiplicação Inserida1",{{"Multiplicação", "Lucro Liquido"}, {"Lucro Liquido", "Lucro Bruto"}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Colunas Renomeadas1",{"Lucro Liquido"}),
+				    #"Multiplicação Inserida2" = Table.AddColumn(#"Colunas Removidas", "Multiplicação", each [Quantidade Vendida] * [Preço do Transporte], type number),
+				    #"Colunas Renomeadas2" = Table.RenameColumns(#"Multiplicação Inserida2",{{"Multiplicação", "Transporte"}}),
+				    #"Subtração Inserida" = Table.AddColumn(#"Colunas Renomeadas2", "Subtração", each [Lucro Bruto] - [Transporte], type number),
+				    #"Colunas Renomeadas3" = Table.RenameColumns(#"Subtração Inserida",{{"Subtração", "Lucro Liquido"}, {"Transporte", "Lucro Transportadora"}})
+				in
+				    #"Colunas Renomeadas3"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

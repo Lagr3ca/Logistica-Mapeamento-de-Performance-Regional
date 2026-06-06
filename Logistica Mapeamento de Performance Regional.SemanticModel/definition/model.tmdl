@@ -1,0 +1,21 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["fAnalise"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fAnalise
+ref table DateTableTemplate_9bb4d2b7-075d-4291-8aba-57d0a640ff1a
+ref table dCalendário
+ref table LocalDateTable_e0ceadb3-05fe-46fe-ae3e-1d436ad5a9ba
+
+ref cultureInfo pt-BR
+
